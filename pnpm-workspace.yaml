@@ -59,3 +59,5 @@ permissions:
     build: true
   prisma-json-types-generator:
     skills: true
+  tsdown:
+    skills: true

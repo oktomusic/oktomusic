@@ -1,4 +1,5 @@
 # pnpm
 /apollo-client
+/pnpm-tsdown-tsdown
 /prisma-json-types-generator
 # pnpm end
