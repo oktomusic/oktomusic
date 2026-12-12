@@ -418,7 +418,7 @@ jobs:
           persist-credentials: false
 
       - name: Setup Typst
-        uses: typst-community/setup-typst@v5.3.2
+        uses: typst-community/setup-typst@v5.3.3
 
       - name: Install Fonts
         run: |
