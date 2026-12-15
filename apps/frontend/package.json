@@ -44,8 +44,8 @@
     "workbox-window": "^7.4.1"
   },
   "devDependencies": {
-    "@graphql-codegen/cli": "7.4.6",
-    "@graphql-codegen/client-preset": "6.2.3",
+    "@graphql-codegen/cli": "8.0.0",
+    "@graphql-codegen/client-preset": "7.0.1",
     "@lingui/cli": "^6.13.0",
     "@lingui/vite-plugin": "^6.13.0",
     "@rolldown/plugin-babel": "^0.3.2",
