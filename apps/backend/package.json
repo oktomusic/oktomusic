@@ -58,7 +58,7 @@
     "graphql-subscriptions": "3.1.0",
     "handlebars": "^4.7.10",
     "hbs": "^4.4.0",
-    "helmet": "^8.3.0",
+    "helmet": "^9.0.0",
     "http-proxy": "^1.18.1",
     "iovalkey": "^0.4.0",
     "openid-client": "^6.9.1",
