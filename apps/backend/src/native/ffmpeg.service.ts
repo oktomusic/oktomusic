@@ -50,15 +50,13 @@ export interface FFProbeOutput {
 
 @Injectable()
 export class FFmpegService {
-  private readonly ffmpegBinary: string;
   private readonly ffprobeBinary: string;
 
   constructor(
     @Inject(appConfig.KEY)
-    private readonly appConf: ConfigType<typeof appConfig>,
+    appConf: ConfigType<typeof appConfig>,
   ) {
-    this.ffmpegBinary = this.appConf.ffmpegPath ?? "ffmpeg";
-    this.ffprobeBinary = this.appConf.ffprobePath ?? "ffprobe";
+    this.ffprobeBinary = appConf.ffprobePath ?? "ffprobe";
   }
 
   public async ffprobeInformations(filePath: string): Promise<FFProbeOutput> {

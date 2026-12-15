@@ -5,7 +5,6 @@ import { HttpStatus, NotFoundException } from "@nestjs/common";
 import type { Response } from "express";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import type { MetaTagsService } from "../common/metatags/metatags.service";
 import type { AppConfig } from "../config/definitions/app.config";
 import type { ViteConfig } from "../config/definitions/vite.config";
 import { ViewsController } from "./views.controller";
@@ -50,7 +49,7 @@ const responseMock = () => {
 };
 
 const controller = (publicUrl?: string) =>
-  new ViewsController({} as MetaTagsService, appConfig(publicUrl), viteConfig);
+  new ViewsController(appConfig(publicUrl), viteConfig);
 
 describe("ViewsController", () => {
   describe("sbom", () => {

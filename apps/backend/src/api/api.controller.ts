@@ -6,7 +6,6 @@ import { ApiInfoResJSONSchema } from "@oktomusic/api-schemas";
 import type { ApiInfoRes } from "@oktomusic/api-schemas";
 
 import oidcConfig from "../config/definitions/oidc.config";
-import { ApiService } from "./api.service";
 
 @Controller("api")
 @ApiTags("API")
@@ -14,7 +13,6 @@ export class ApiController {
   constructor(
     @Inject(oidcConfig.KEY)
     private readonly oidcConf: ConfigType<typeof oidcConfig>,
-    private readonly apiService: ApiService,
   ) {}
 
   @Get("info")

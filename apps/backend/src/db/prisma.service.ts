@@ -9,7 +9,7 @@ import { PrismaClient } from "../generated/prisma/client";
 export class PrismaService extends PrismaClient implements OnModuleInit {
   constructor(
     @Inject(appConfig.KEY)
-    private readonly appConf: ConfigType<typeof appConfig>,
+    appConf: ConfigType<typeof appConfig>,
   ) {
     const connectionString = appConf.databaseUrl;
     const adapter = new PrismaPg({ connectionString });

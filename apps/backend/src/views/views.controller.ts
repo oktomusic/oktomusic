@@ -20,7 +20,6 @@ import {
 } from "@nestjs/swagger";
 import type { NextFunction, Request, Response } from "express";
 
-import { MetaTagsService } from "../common/metatags/metatags.service";
 import appConfig, { type AppConfig } from "../config/definitions/app.config";
 import viteConfig, { type ViteConfig } from "../config/definitions/vite.config";
 import { getAssetTags, type ViteManifest } from "../utils/vite_manifest";
@@ -31,7 +30,6 @@ import { ViewModel, ViewModelOpenSearch } from "./view-model";
 @Controller()
 export class ViewsController {
   constructor(
-    private readonly og: MetaTagsService,
     @Inject(appConfig.KEY)
     private readonly appConf: AppConfig,
     @Inject(viteConfig.KEY)

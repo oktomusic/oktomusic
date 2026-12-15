@@ -3,7 +3,6 @@ import { describe, it, expect, beforeEach, vi } from "vitest";
 
 import oidcConfig from "../config/definitions/oidc.config";
 import { ApiController } from "./api.controller";
-import type { ApiService } from "./api.service";
 
 // Mock ESM package
 vi.mock("@oktomusic/api-schemas", () => ({
@@ -19,11 +18,7 @@ describe("ApiController", () => {
       clientId: "client-123",
     } as ConfigType<typeof oidcConfig>;
 
-    const apiServiceMock = {
-      listUsers: vi.fn(),
-    } as unknown as ApiService;
-
-    apiController = new ApiController(oidcValue, apiServiceMock);
+    apiController = new ApiController(oidcValue);
   });
 
   describe("info", () => {
