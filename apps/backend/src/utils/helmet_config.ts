@@ -1,6 +1,6 @@
 import type { HelmetOptions } from "helmet";
 
-// import { REPORTING_ENDPOINT_NAME } from "./reporting_endpoints";
+import { REPORTING_ENDPOINT_NAME } from "./middlewares/reporting_endpoints";
 
 type CSPDirectives = Record<string, string[]>;
 
@@ -37,7 +37,7 @@ const defaultCSP: CSPDirectives = {
   mediaSrc: ["'self'"],
   workerSrc: ["'self'"],
   upgradeInsecureRequests: [],
-  // reportTo: [REPORTING_ENDPOINT_NAME],
+  reportTo: [REPORTING_ENDPOINT_NAME],
 } as const;
 
 /**

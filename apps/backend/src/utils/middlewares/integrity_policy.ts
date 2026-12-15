@@ -1,4 +1,6 @@
-import { NextFunction, Request, Response } from "express";
+import type { NextFunction, Request, Response } from "express";
+
+import { REPORTING_ENDPOINT_NAME } from "./reporting_endpoints";
 
 /**
  * Force all script resources to provide SRI hashes in production.
@@ -11,6 +13,9 @@ export function integrityPolicyMiddleware(
   res: Response,
   next: NextFunction,
 ) {
-  res.setHeader("Integrity-Policy", "blocked-destinations=(script)");
+  res.setHeader(
+    "Integrity-Policy",
+    `blocked-destinations=(script), endpoints=(${REPORTING_ENDPOINT_NAME})`,
+  );
   next();
 }

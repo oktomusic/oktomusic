@@ -21,6 +21,10 @@ import {
   ReportingBodySchema,
 } from "@oktomusic/api-schemas";
 
+import {
+  REPORTING_CONTENT_TYPE,
+  REPORTING_ENDPOINT_PATH,
+} from "../../utils/middlewares/reporting_endpoints";
 import { ZodValidationPipe } from "../zod.pipe";
 
 /**
@@ -31,17 +35,17 @@ import { ZodValidationPipe } from "../zod.pipe";
  * @see https://developer.mozilla.org/en-US/docs/Web/API/Reporting_API
  */
 @ApiTags("Reporting")
-@Controller("api/reports")
+@Controller(REPORTING_ENDPOINT_PATH)
 export class ReportingController {
   private readonly logger = new Logger(ReportingController.name);
 
   @Post()
   @HttpCode(HttpStatus.NO_CONTENT)
-  @ApiConsumes("application/reports+json")
+  @ApiConsumes(REPORTING_CONTENT_TYPE)
   @ApiOperation({
     summary: "Receive browser reports",
     description:
-      "Receives reports from the Reporting API (CSP violations, deprecations, interventions, COEP, COOP)",
+      "Receives browser reports, including CSP, integrity and cross-origin policy violations",
   })
   @ApiBody({ schema: ReportingBodyJSONSchema as SchemaObject })
   @ApiResponse({
@@ -52,13 +56,24 @@ export class ReportingController {
     status: HttpStatus.BAD_REQUEST,
     description: "Invalid report body",
   })
+  @ApiResponse({
+    status: HttpStatus.PAYLOAD_TOO_LARGE,
+    description: "Report request exceeds 100 KiB",
+  })
   receiveReport(
     @Body(new ZodValidationPipe(ReportingBodySchema)) reports: ReportingBody,
   ) {
     for (const report of reports) {
-      this.logger.warn(
-        `[${report.type}] ${report.url}\n${JSON.stringify(report.body, null, 2)}`,
-      );
+      // Report URLs, referrers and source samples can contain private data.
+      if (report.type === "csp-violation" && report.body) {
+        this.logger.warn({
+          type: report.type,
+          directive: report.body.effectiveDirective,
+          disposition: report.body.disposition,
+        });
+      } else {
+        this.logger.warn({ type: report.type });
+      }
     }
   }
 }

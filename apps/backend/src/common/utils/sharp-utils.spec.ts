@@ -1,6 +1,10 @@
+import fs from "node:fs/promises";
+
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 
-vi.mock("fs/promises", () => {
+import { pickAlbumCoverCandidate } from "./sharp-utils";
+
+vi.mock("node:fs/promises", () => {
   return {
     default: {
       stat: vi.fn(),
@@ -10,17 +14,13 @@ vi.mock("fs/promises", () => {
   };
 });
 
-vi.mock("path", () => {
+vi.mock("node:path", () => {
   return {
     default: {
       resolve: (...parts: string[]) => parts.join("/"),
     },
   };
 });
-
-import fs from "fs/promises";
-
-import { pickAlbumCoverCandidate } from "./sharp-utils";
 
 describe("pickAlbumCoverCandidate", () => {
   beforeEach(() => {
@@ -45,15 +45,15 @@ describe("pickAlbumCoverCandidate", () => {
     const files = new Map<string, { isFile: () => boolean }>();
     files.set("/music/album1/cover.avif", { isFile: () => true });
 
-    vi.mocked(fs.stat).mockImplementation((candidatePath: string) => {
-      const entry = files.get(candidatePath);
+    vi.mocked(fs.stat).mockImplementation((candidatePath) => {
+      const entry = files.get(String(candidatePath));
       if (!entry) throw new Error("not found");
       return Promise.resolve(
         entry as unknown as Awaited<ReturnType<typeof fs.stat>>,
       );
     });
 
-    vi.mocked(fs.access).mockResolvedValue(true as unknown as void);
+    vi.mocked(fs.access).mockResolvedValue(undefined);
 
     const result = await pickAlbumCoverCandidate("/music/album1");
     expect(result).toBe("/music/album1/cover.avif");
@@ -63,15 +63,15 @@ describe("pickAlbumCoverCandidate", () => {
     const files = new Map<string, { isFile: () => boolean }>();
     files.set("/music/album1/cover.jpg", { isFile: () => true });
 
-    vi.mocked(fs.stat).mockImplementation((candidatePath: string) => {
-      const entry = files.get(candidatePath);
+    vi.mocked(fs.stat).mockImplementation((candidatePath) => {
+      const entry = files.get(String(candidatePath));
       if (!entry) throw new Error("not found");
       return Promise.resolve(
         entry as unknown as Awaited<ReturnType<typeof fs.stat>>,
       );
     });
 
-    vi.mocked(fs.access).mockResolvedValue(true as unknown as void);
+    vi.mocked(fs.access).mockResolvedValue(undefined);
 
     const result = await pickAlbumCoverCandidate("/music/album1");
     expect(result).toBe("/music/album1/cover.jpg");
@@ -82,8 +82,8 @@ describe("pickAlbumCoverCandidate", () => {
     files.set("/music/album1/cover.png", { isFile: () => true });
     files.set("/music/album1/cover.avif", { isFile: () => true });
 
-    vi.mocked(fs.stat).mockImplementation((candidatePath: string) => {
-      const entry = files.get(candidatePath);
+    vi.mocked(fs.stat).mockImplementation((candidatePath) => {
+      const entry = files.get(String(candidatePath));
       if (!entry) throw new Error("not found");
       return Promise.resolve(
         entry as unknown as Awaited<ReturnType<typeof fs.stat>>,
@@ -91,9 +91,10 @@ describe("pickAlbumCoverCandidate", () => {
     });
 
     // First candidate not readable, second is readable
-    vi.mocked(fs.access).mockImplementation((candidatePath: string) => {
-      if (candidatePath.endsWith("cover.png")) throw new Error("EACCES");
-      return Promise.resolve(true as unknown as void);
+    vi.mocked(fs.access).mockImplementation((candidatePath) => {
+      if (String(candidatePath).endsWith("cover.png"))
+        throw new Error("EACCES");
+      return Promise.resolve();
     });
 
     const result = await pickAlbumCoverCandidate("/music/album1");

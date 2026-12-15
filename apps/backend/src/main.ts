@@ -16,7 +16,7 @@ import { ViteConfig } from "./config/definitions/vite.config";
 import { getHelmetConfig } from "./utils/helmet_config";
 import { integrityPolicyMiddleware } from "./utils/middlewares/integrity_policy";
 import { permissionsPolicyMiddleware } from "./utils/middlewares/permissions_policy";
-// import { reportingEndpointsMiddleware } from "./utils/reporting_endpoints";
+import { registerReportingEndpoints } from "./utils/middlewares/reporting_endpoints";
 import { proxyMiddleware, vitePrefixes } from "./utils/vite_dev_proxy";
 import { loadManifest, type ViteManifest } from "./utils/vite_manifest";
 import { registerAssetHelper } from "./views/helpers/asset.helper";
@@ -43,8 +43,7 @@ async function bootstrap() {
   // Apply Permissions Policy
   app.use(permissionsPolicyMiddleware);
 
-  // Set Reporting-Endpoints header for the Reporting API
-  // app.use(reportingEndpointsMiddleware);
+  registerReportingEndpoints(app);
 
   if (isDev) {
     app.use(proxyMiddleware(viteOrigin, vitePrefixes));

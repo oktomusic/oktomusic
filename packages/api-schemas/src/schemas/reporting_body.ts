@@ -6,7 +6,7 @@ import z from "zod";
  * @see https://developer.mozilla.org/en-US/docs/Web/API/CSPViolationReportBody
  */
 const CspViolationReportBodySchema = z.object({
-  blockedURL: z.string().meta({
+  blockedURL: z.string().nullable().meta({
     description: "The URL of the resource blocked by the CSP",
     example: "inline",
   }),
@@ -23,10 +23,13 @@ const CspViolationReportBodySchema = z.object({
     description: "The URL of the document where the violation occurred",
     example: "https://example.com/page",
   }),
-  effectiveDirective: z.string().meta({
-    description: "The CSP directive that was violated",
-    example: "script-src-elem",
-  }),
+  effectiveDirective: z
+    .string()
+    .regex(/^[a-z][a-z0-9-]*$/u)
+    .meta({
+      description: "The CSP directive that was violated",
+      example: "script-src-elem",
+    }),
   lineNumber: z.number().int().nullable().optional().meta({
     description:
       "The line number in the source file where the violation occurred",
@@ -34,13 +37,13 @@ const CspViolationReportBodySchema = z.object({
   }),
   originalPolicy: z.string().meta({
     description: "The full Content Security Policy that was violated",
-    example: "default-src 'self'; report-to csp-endpoint",
+    example: "default-src 'self'; report-to default",
   }),
-  referrer: z.string().optional().meta({
+  referrer: z.string().nullable().optional().meta({
     description: "The referrer of the document",
     example: "https://www.google.com/",
   }),
-  sample: z.string().optional().meta({
+  sample: z.string().nullable().optional().meta({
     description:
       "A sample of the violating resource (first 40 characters for inline scripts/styles)",
     example: 'console.log("lo")',
@@ -211,15 +214,39 @@ const CoopReportSchema = ReportBaseSchema.extend({
   body: CoopReportBodySchema,
 });
 
-const ReportSchema = z.discriminatedUnion("type", [
+const IntegrityViolationReportSchema = ReportBaseSchema.extend({
+  type: z.literal("integrity-violation"),
+  body: z.object({
+    documentURL: z.string(),
+    blockedURL: z.string(),
+    destination: z.string(),
+    reportOnly: z.boolean(),
+  }),
+});
+
+const KnownReportSchema = z.discriminatedUnion("type", [
   CspViolationReportSchema,
   DeprecationReportSchema,
   InterventionReportSchema,
   CoepReportSchema,
   CoopReportSchema,
+  IntegrityViolationReportSchema,
 ]);
 
-export const ReportingBodySchema = z.array(ReportSchema);
+// Chromium can batch new report types with ones we already understand.
+// The fallback must not accept malformed reports of known types.
+const OtherReportSchema = ReportBaseSchema.extend({
+  type: z
+    .string()
+    .regex(
+      /^(?!(?:csp-violation|deprecation|intervention|coep|coop|integrity-violation)$)[a-z][a-z0-9-]{0,63}$/u,
+    ),
+  body: z.record(z.string(), z.unknown()).nullable(),
+});
+
+export const ReportingBodySchema = z.array(
+  z.union([KnownReportSchema, OtherReportSchema]),
+);
 
 export const ReportingBodyJSONSchema = z.toJSONSchema(ReportingBodySchema, {
   unrepresentable: "throw",
