@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1
 # check=error=true
 
-FROM --platform=$BUILDPLATFORM node:24-alpine AS builder
+FROM --platform=$BUILDPLATFORM node:26-alpine AS builder
 
 LABEL org.opencontainers.image.title="Oktomusic Website"
 LABEL org.opencontainers.image.description="Music streaming server"
@@ -17,7 +17,7 @@ LABEL io.artifacthub.package.maintainers='[{"name":"AFCMS","email":"afcm.contact
 ARG TARGETOS
 ARG TARGETARCH
 
-RUN npm install --global pnpm@11
+RUN npm install --ignore-scripts --global pnpm@12.29.0
 
 WORKDIR /app
 
