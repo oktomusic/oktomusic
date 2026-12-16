@@ -4,15 +4,15 @@ import { Button } from "@base-ui/react/button";
 import { useLingui } from "@lingui/react/macro";
 import { useAtomValue } from "jotai";
 
-import { pwaDeferredPromptAtom } from "../../atoms/app/atoms";
 import { authSessionAtom } from "../../atoms/auth/atoms";
+import { getPwaInstaller } from "../../utils/pwa_install";
 
 export function Login() {
   const { t } = useLingui();
 
   const [searchParams, setSearchParams] = useSearchParams();
   const authSession = useAtomValue(authSessionAtom);
-  const pwaDeferedPrompt = useAtomValue(pwaDeferredPromptAtom);
+  const installPwa = getPwaInstaller();
 
   useEffect(() => {
     if (searchParams.get("auto_redirect") === "true") {
@@ -36,18 +36,15 @@ export function Login() {
         >
           {"Login with OIDC"}
         </a>
-        <Button
-          id="login-install-button"
-          className="align-center mt-4 flex w-full justify-center rounded-md bg-zinc-800 p-4 text-center select-none hover:bg-zinc-700 data-disabled:cursor-not-allowed data-disabled:opacity-50"
-          disabled={!pwaDeferedPrompt}
-          onClick={() => {
-            if (pwaDeferedPrompt) {
-              void pwaDeferedPrompt.prompt();
-            }
-          }}
-        >
-          {t`Install Application`}
-        </Button>
+        {installPwa && (
+          <Button
+            id="login-install-button"
+            className="hide-in-standalone align-center mt-4 flex w-full justify-center rounded-md bg-zinc-800 p-4 text-center select-none hover:bg-zinc-700"
+            onClick={installPwa}
+          >
+            {t`Install Application`}
+          </Button>
+        )}
       </div>
     </div>
   );

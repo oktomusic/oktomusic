@@ -63,6 +63,7 @@ export class ViewsController {
         "fr-FR": "Votre serveur de streaming musical personnel",
       },
       categories: ["music", "entertainment"],
+      id: "/",
       start_url: "/",
       display: "standalone",
       display_override: ["window-controls-overlay"],

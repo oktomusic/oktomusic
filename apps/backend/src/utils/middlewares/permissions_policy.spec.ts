@@ -103,7 +103,7 @@ describe("permissionsPolicyMiddleware", () => {
 
     expect(setHeader).toHaveBeenCalledWith(
       "Permissions-Policy",
-      expect.any(String),
+      expect.stringContaining("web-app-installation=(self)"),
     );
     expect(next).toHaveBeenCalledOnce();
   });

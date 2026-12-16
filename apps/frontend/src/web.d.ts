@@ -77,15 +77,9 @@ interface AudioSession extends EventTarget {
   onstatechange: ((this: AudioSession, event: Event) => void) | null;
 }
 
-// https://developer.mozilla.org/en-US/docs/Web/API/BeforeInstallPromptEvent
-
-interface BeforeInstallPromptEvent extends Event {
-  readonly platforms: string[];
-  readonly userChoice: Promise<{
-    outcome: "accepted" | "dismissed";
-    platform: string;
-  }>;
-  prompt(): Promise<void>;
+// https://github.com/MicrosoftEdge/MSEdgeExplainers/blob/main/WebInstall/explainer.md
+interface Navigator {
+  install?(): Promise<unknown>;
 }
 
 // https://developer.mozilla.org/en-US/docs/Web/API/Translator_and_Language_Detector_APIs

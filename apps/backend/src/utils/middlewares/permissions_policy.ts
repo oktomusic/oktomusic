@@ -60,6 +60,7 @@ type PermissionsPolicyDirective =
   | "translator"
   | "summarizer"
   | "usb"
+  | "web-app-installation"
   // | "web-share"
   | "window-management"
   | "xr-spatial-tracking";
@@ -111,6 +112,7 @@ export const permissionsPolicy: PermissionsPolicyMap = {
   translator: "self",
   summarizer: [],
   usb: [],
+  "web-app-installation": "self",
   // "web-share": "self",
   "window-management": [],
   "xr-spatial-tracking": [],
