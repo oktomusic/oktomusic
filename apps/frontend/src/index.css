@@ -61,7 +61,7 @@
 
 /* PWA Utilities */
 
-@media (display-mode: standalone) {
+@media (display-mode: standalone), (display-mode: window-controls-overlay) {
   .hide-in-standalone {
     display: none !important;
   }

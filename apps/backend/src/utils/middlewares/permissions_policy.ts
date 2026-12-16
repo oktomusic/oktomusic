@@ -112,6 +112,7 @@ export const permissionsPolicy: PermissionsPolicyMap = {
   translator: "self",
   summarizer: [],
   usb: [],
+  // Applies to the install prompt, not to getInstalledRelatedApps() detection.
   "web-app-installation": "self",
   // "web-share": "self",
   "window-management": [],

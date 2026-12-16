@@ -19,7 +19,7 @@ import { Role } from "../api/graphql/gql/graphql";
 import { settingClientKioskMode } from "../atoms/app/settings_client";
 import { authSessionAtom } from "../atoms/auth/atoms";
 import { useNavigationHistory } from "../hooks/use_navigation_history";
-import { getPwaInstaller } from "../utils/pwa_install";
+import { usePwaInstaller } from "../hooks/use_pwa_installer";
 import { OktoMenu, OktoMenuItem } from "./Base/OktoMenu";
 import { BatteryIndicator } from "./BatteryIndicator.tsx";
 import { HeaderMenuSearch } from "./HeaderMenuSearch";
@@ -27,7 +27,7 @@ import { HeaderMenuSearch } from "./HeaderMenuSearch";
 export function HeaderMenu() {
   const { t } = useLingui();
 
-  const installPwa = getPwaInstaller();
+  const installPwa = usePwaInstaller();
   const kioskModeEnabled = useAtomValue(settingClientKioskMode);
 
   const authSession = useAtomValue(authSessionAtom);

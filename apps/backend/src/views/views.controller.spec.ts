@@ -2,7 +2,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 
 import { HttpStatus, NotFoundException } from "@nestjs/common";
-import type { Response } from "express";
+import type { Request, Response } from "express";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import type { AppConfig } from "../config/definitions/app.config";
@@ -53,12 +53,39 @@ const controller = (publicUrl?: string) =>
 
 describe("ViewsController", () => {
   describe("manifest", () => {
+    const request = {
+      protocol: "https",
+      host: "music.example.com:8443",
+    } as Request;
+
     it("declares the current app identity for navigator.install()", () => {
-      const manifest = controller().manifest();
+      const manifest = controller().manifest(request);
 
       expect(manifest.id).toBe("/");
       expect(manifest.id).toBe(manifest.start_url);
     });
+
+    it("declares the same app with an absolute ID for installation detection", () => {
+      const manifest = controller().manifest(request);
+
+      expect(manifest.related_applications).toEqual([
+        {
+          platform: "webapp",
+          url: "/manifest.webmanifest",
+          id: "https://music.example.com:8443/",
+        },
+      ]);
+    });
+
+    it.each([undefined, "example.com:invalid-port"])(
+      "still serves the manifest without a usable host (%s)",
+      (host) => {
+        const manifest = controller().manifest({ ...request, host } as Request);
+
+        expect(manifest.id).toBe("/");
+        expect(manifest.related_applications).toBeUndefined();
+      },
+    );
   });
 
   describe("sbom", () => {

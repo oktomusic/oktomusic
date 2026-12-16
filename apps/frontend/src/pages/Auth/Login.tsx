@@ -5,14 +5,14 @@ import { useLingui } from "@lingui/react/macro";
 import { useAtomValue } from "jotai";
 
 import { authSessionAtom } from "../../atoms/auth/atoms";
-import { getPwaInstaller } from "../../utils/pwa_install";
+import { usePwaInstaller } from "../../hooks/use_pwa_installer";
 
 export function Login() {
   const { t } = useLingui();
 
   const [searchParams, setSearchParams] = useSearchParams();
   const authSession = useAtomValue(authSessionAtom);
-  const installPwa = getPwaInstaller();
+  const installPwa = usePwaInstaller();
 
   useEffect(() => {
     if (searchParams.get("auto_redirect") === "true") {
