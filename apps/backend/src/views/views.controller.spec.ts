@@ -52,6 +52,15 @@ const controller = (publicUrl?: string) =>
   new ViewsController(appConfig(publicUrl), viteConfig);
 
 describe("ViewsController", () => {
+  describe("manifest", () => {
+    it("declares the current app identity for navigator.install()", () => {
+      const manifest = controller().manifest();
+
+      expect(manifest.id).toBe("/");
+      expect(manifest.id).toBe(manifest.start_url);
+    });
+  });
+
   describe("sbom", () => {
     afterEach(() => vi.mocked(fs.readFile).mockReset());
 

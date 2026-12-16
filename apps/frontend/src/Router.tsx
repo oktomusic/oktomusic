@@ -16,7 +16,6 @@ import { WindowControls } from "./components/WindowControls.tsx";
 import { useBatteryStatus } from "./hooks/battery_status.ts";
 import { useKioskExitHandler } from "./hooks/kiosk_exit_handler.ts";
 import { useStoragePersistence } from "./hooks/persistent_storage.ts";
-import { usePwaDeferredPrompt } from "./hooks/pwa_prompt.ts";
 import { useSWRegister } from "./hooks/sw_register.ts";
 import { useScreenWakeLock } from "./hooks/wake_lock.ts";
 import { Login } from "./pages/Auth/Login.tsx";
@@ -41,7 +40,6 @@ export function Router() {
 
   useScreenWakeLock();
   useStoragePersistence();
-  usePwaDeferredPrompt();
   useKioskExitHandler();
   useBatteryStatus();
 

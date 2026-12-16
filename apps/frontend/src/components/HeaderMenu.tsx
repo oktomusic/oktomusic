@@ -16,10 +16,10 @@ import {
 } from "react-icons/lu";
 
 import { Role } from "../api/graphql/gql/graphql";
-import { pwaDeferredPromptAtom } from "../atoms/app/atoms";
 import { settingClientKioskMode } from "../atoms/app/settings_client";
 import { authSessionAtom } from "../atoms/auth/atoms";
 import { useNavigationHistory } from "../hooks/use_navigation_history";
+import { getPwaInstaller } from "../utils/pwa_install";
 import { OktoMenu, OktoMenuItem } from "./Base/OktoMenu";
 import { BatteryIndicator } from "./BatteryIndicator.tsx";
 import { HeaderMenuSearch } from "./HeaderMenuSearch";
@@ -27,7 +27,7 @@ import { HeaderMenuSearch } from "./HeaderMenuSearch";
 export function HeaderMenu() {
   const { t } = useLingui();
 
-  const pwaDeferedPrompt = useAtomValue(pwaDeferredPromptAtom);
+  const installPwa = getPwaInstaller();
   const kioskModeEnabled = useAtomValue(settingClientKioskMode);
 
   const authSession = useAtomValue(authSessionAtom);
@@ -112,13 +112,12 @@ export function HeaderMenu() {
       <HeaderMenuSearch />
       <div className="min-w-0 flex-1" />
       <div className="mr-2 flex shrink-0 flex-row items-center justify-end gap-2">
-        {pwaDeferedPrompt && (
+        {installPwa && (
           <Button
             className="hide-in-standalone flex aspect-square size-8 items-center justify-center rounded-full"
             title={t`Install Application`}
-            onClick={() => {
-              void pwaDeferedPrompt.prompt();
-            }}
+            aria-label={t`Install Application`}
+            onClick={installPwa}
           >
             <LuCircleArrowDown className="size-6" />
           </Button>
