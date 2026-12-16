@@ -82,6 +82,16 @@ interface Navigator {
   install?(): Promise<unknown>;
 }
 
+// https://wicg.github.io/get-installed-related-apps/spec/
+interface RelatedApplication {
+  readonly platform: string;
+  readonly id?: string;
+}
+
+interface Navigator {
+  getInstalledRelatedApps?(): Promise<readonly RelatedApplication[]>;
+}
+
 // https://developer.mozilla.org/en-US/docs/Web/API/Translator_and_Language_Detector_APIs
 // https://webmachinelearning.github.io/translation-api
 // https://webmachinelearning.github.io/writing-assistance-apis/#shared-apis

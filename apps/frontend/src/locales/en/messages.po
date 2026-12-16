@@ -375,7 +375,8 @@ msgid "Home"
 msgstr "Home"
 
 #: src/components/HeaderMenu.tsx:118
-#: src/pages/Auth/Login.tsx:49
+#: src/components/HeaderMenu.tsx:119
+#: src/pages/Auth/Login.tsx:45
 msgid "Install Application"
 msgstr "Install Application"
 

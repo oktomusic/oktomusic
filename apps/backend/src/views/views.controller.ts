@@ -27,6 +27,8 @@ import { getDiscordEmbedJson } from "./discord-embed";
 import type { ManifestOptions } from "./manifest";
 import { ViewModel, ViewModelOpenSearch } from "./view-model";
 
+const manifestPath = "/manifest.webmanifest";
+
 @Controller()
 export class ViewsController {
   constructor(
@@ -36,8 +38,9 @@ export class ViewsController {
     private readonly viteConf: ViteConfig,
   ) {}
 
-  @Get("/manifest.webmanifest")
+  @Get(manifestPath)
   @Header("Cache-Control", "public, max-age=0, s-maxage=0, must-revalidate")
+  @Header("Vary", "X-Forwarded-Host, X-Forwarded-Proto")
   @ApiOperation({
     summary: "Get Web App Manifest",
     description:
@@ -47,9 +50,15 @@ export class ViewsController {
     description:
       "Manifest JSON used by browsers to install the Oktomusic Progressive Web App.",
   })
-  manifest(): Partial<ManifestOptions> {
+  manifest(@Req() req: Request): Partial<ManifestOptions> {
     const isDev = this.appConf.isDev;
     const viteOrigin = this.viteConf.origin;
+    const appId = "/";
+    const { host, protocol } = req;
+    const requestUrl =
+      host && (protocol === "http" || protocol === "https")
+        ? URL.parse(`${protocol}://${host}`)
+        : null;
 
     const devUrl = (p: string) => {
       return isDev ? `${viteOrigin}/${p}` : p;
@@ -63,8 +72,21 @@ export class ViewsController {
         "fr-FR": "Votre serveur de streaming musical personnel",
       },
       categories: ["music", "entertainment"],
-      id: "/",
+      id: appId,
       start_url: "/",
+      // Unlike display-mode, getInstalledRelatedApps() detects the installation
+      // from a regular tab. Desktop Chromium requires the absolute ID here;
+      // the manifest's own ID stays origin-relative for self-hosted instances.
+      // https://developer.chrome.com/docs/capabilities/get-installed-related-apps#check-if-your-progressive-web-app-is-already-installed-in-scope
+      related_applications: requestUrl
+        ? [
+            {
+              platform: "webapp",
+              url: manifestPath,
+              id: new URL(appId, requestUrl.origin).href,
+            },
+          ]
+        : undefined,
       display: "standalone",
       display_override: ["window-controls-overlay"],
       background_color: "#000000",
