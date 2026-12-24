@@ -84,7 +84,15 @@ RUN pnpm run --filter @oktomusic/meta-tags build
 RUN pnpm run --filter @oktomusic/frontend build
 
 # Build the backend
-RUN pnpm run --filter @oktomusic/backend db:generate
+# DHI's Alpine images report ID=dhi, which Prisma can mistake for Debian.
+# Package the musl schema engine for the runtime architecture explicitly.
+RUN case "$TARGETARCH" in \
+    amd64) prisma_target=linux-musl-openssl-3.0.x ;; \
+    arm64) prisma_target=linux-musl-arm64-openssl-3.0.x ;; \
+    *) echo "Unsupported Prisma target architecture: $TARGETARCH" >&2; exit 1 ;; \
+  esac && \
+  PRISMA_CLI_BINARY_TARGETS="$prisma_target" pnpm run --filter @oktomusic/backend db:generate && \
+  cp node_modules/.pnpm/@prisma+engines@*/node_modules/@prisma/engines/schema-engine-"$prisma_target" /tmp/prisma-schema-engine
 RUN pnpm run --filter @oktomusic/backend build
 
 # Generate production dependency BOMs and merge them into backend/frontend assemblies.
@@ -112,6 +120,8 @@ WORKDIR /usr/src/app
 
 # Prisma's schema engine requires OpenSSL shared libraries.
 COPY --from=runtime-libs --chmod=a=r /usr/lib/libssl.so.3 /usr/lib/libcrypto.so.3 /usr/lib/
+COPY --from=builder --chmod=a=rx /tmp/prisma-schema-engine /usr/local/bin/prisma-schema-engine
+ENV PRISMA_SCHEMA_ENGINE_BINARY=/usr/local/bin/prisma-schema-engine
 
 COPY --from=ffmpeg --chmod=a=rx \
   /usr/local/bin/ffmpeg \
